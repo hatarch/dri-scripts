@@ -214,9 +214,8 @@ copy_files() {
 	#echo "done"
 
 	if [ -e extras/extras.sh ]; then
-		echo -n "	Copying extra files..."
+		echo -n "	Executing extras script..."
 		extras/extras.sh $XF86_DIR
-		echo "done"
 	fi
 }
 
