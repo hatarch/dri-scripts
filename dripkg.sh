@@ -32,6 +32,7 @@
 CVS_DIR=$1
 CVS_DRV_DIR="$CVS_DIR/xc/programs/Xserver/hw/xfree86/drivers"
 CVS_DRM_DIR="$CVS_DIR/xc/programs/Xserver/hw/xfree86/os-support/linux/drm/kernel"
+CVS_SHARED_DRM_DIR="$CVS_DIR/xc/programs/Xserver/hw/xfree86/os-support/shared/drm/kernel"
 CVS_DRI_DIR="$CVS_DIR/xc/lib/GL/mesa/src/drv"
 CVS_LIB_DIR="$CVS_DIR/xc/lib"
 CVS_CORE_DIR="$CVS_DIR/xc/programs/Xserver"
@@ -218,7 +219,7 @@ create_tar() {
 		exit 127;
 	fi
 	echo -n "Copying DRM kernel module sources..."
-	cp -r -f $CVS_DRM_DIR $PKG_DRM_DIR
+	cp -L -r -f $CVS_DRM_DIR $PKG_DRM_DIR
 	echo "done"
 
 	# Copy GL library
