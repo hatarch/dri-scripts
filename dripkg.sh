@@ -6,12 +6,13 @@
 #
 #   Frank Worsley   <franco@nettaxi.com>
 #   Alan Hourihane  <alanh@fairlite.demon.co.uk>
+#   David Dawes     <dawes@tungstengraphics.com>
 #
 #######################################################################
 
 # Usage:
 #
-# dripkg.sh <cvsdir> <driver> <arch> <format>
+# dripkg.sh <cvsdir> <driver> <arch> <format> <pkgname>
 #
 # <driver> is one of the following... R128, RADEON, MGA, TDFX, I810
 # <format> is one of the following... TAR, RPM, DEB, TGZ, RH7
@@ -36,7 +37,23 @@ CVS_SHARED_DRM_DIR="$CVS_DIR/xc/programs/Xserver/hw/xfree86/os-support/shared/dr
 CVS_DRI_DIR="$CVS_DIR/xc/lib/GL/mesa/src/drv"
 CVS_LIB_DIR="$CVS_DIR/xc/lib"
 CVS_CORE_DIR="$CVS_DIR/xc/programs/Xserver"
+CVS_AGPGART_DIR="$CVS_DIR/agpgart"
 OS_NAME=`uname -s`
+
+# Optional things to include in the package:
+
+#EXTMODULES="$CVS_CORE_DIR/GL/libglx.a \
+#	    $CVS_CORE_DIR/GL/mesa/src/libGLcore.a \
+#	    $CVS_CORE_DIR/GL/dri/libdri.a"
+#EXTMODULES="$CVS_CORE_DIR/GL/dri/libdri.a"
+#OSMODULES="$CVS_CORE_DIR/hw/xfree86/os-support/linux/drm/libdrm.a"
+
+# Set these if other modules need to be installed (see above examples).
+EXTMODULES=""
+OSMODULES=""
+MISCMODULES=""
+
+INCLUDE_GL_LIBRARY=n
 
 # Automatic build flags
 
@@ -71,7 +88,7 @@ RH7_FUNC="create_rh7rpm"
 # Available Driver Names
 # If you add a driver here make sure it has corresponging 
 # variables defined below.
-declare -a DRIVERS=("R128" "RADEON" "MGA" "TDFX" "I810")
+declare -a DRIVERS=("R128" "RADEON" "MGA" "TDFX" "I810" "I830")
 
 # Variables for selected driver
 # These will later be filled in with the values of whatever driver the user selects.
@@ -139,14 +156,14 @@ I810_CVS_DRI="$CVS_DRI_DIR/i810"
 I810_MODULES="i810"
 I810_COMMAND=""
 
-# I830/I845 Driver Variables
-I810_ID=6
-I810_NAME="i810"
-I810_DESC="Intel i830/i845 Driver"
-I810_CVS_DIR="$CVS_DRV_DIR/i810"
-I810_CVS_DRI="$CVS_DRI_DIR/i830"
-I810_MODULES="i830"
-I810_COMMAND=""
+# I830 Driver Variables
+I830_ID=6
+I830_NAME="i830"
+I830_DESC="Intel 830M/845G/852GM/855GM/865G Driver"
+I830_CVS_DIR="$CVS_DRV_DIR/i810"
+I830_CVS_DRI="$CVS_DRI_DIR/i830"
+I830_MODULES="i830"
+I830_COMMAND=""
 
 
 ###########################################################
@@ -183,17 +200,19 @@ create_tar() {
 	local PKG_DRM_DIR="$PKG_DIR/drm"
 	local PKG_GL_DIR="$PKG_DIR/GL"
 	local PKG_CORE_DIR="$PKG_DIR/core"
+	local PKG_AGPGART_DIR="$PKG_DIR/agpgart"
 
 	# Check automatic build
 	if [ $2 ]; then
 	print_logo
-	echo "The following files will be included in the tarball if found"
+	echo "The following will be included in the tarball if found"
 	echo "in the current directory:"
 	echo ""
 	echo "	install.sh	(this should definitely be included)"
 	echo "	README"
 	echo "	INSTALL"
 	echo "	RELNOTES"
+	echo "  kernel-modules/"
 	echo ""
 	echo "Press ENTER to continue or CTRL-C to abort."
 	read KEY
@@ -219,32 +238,85 @@ create_tar() {
 		exit 127;
 	fi
 	echo -n "Copying DRM kernel module sources..."
-	cp -L -r -f $CVS_DRM_DIR $PKG_DRM_DIR
+	mkdir -p $PKG_DRM_DIR
+	cp -f $CVS_DRM_DIR/Makefile.linux $PKG_DRM_DIR
+	cp -f $CVS_DRM_DIR/Makefile.kernel $PKG_DRM_DIR
+	cp -f $CVS_DRM_DIR/picker.c $PKG_DRM_DIR
+	cp -f $CVS_DRM_DIR/drm*.[ch] $PKG_DRM_DIR
+	cp -f $CVS_DRM_DIR/$DRV_NAME*.[ch] $PKG_DRM_DIR
+	# Get files from the shared directory
+	if [ -d "$CVS_SHARED_DRM_DIR" ]; then
+		for i in "$CVS_SHARED_DRM_DIR"/*.[ch]; do
+			case `basename $i` in
+			dri*.[ch]|$DRV_NAME*.[ch])
+				cp -f $i $PKG_DRM_DIR
+				;;
+			esac
+		done
+	fi
 	echo "done"
 
-	# Copy GL library
-	#if [ ! -e "$CVS_LIB_DIR" ]; then
-	#	echo "Error: lib source directory does not exist."
-	#	exit 127;
-	#fi
-	#echo -n "Copying GL library..."
-	#mkdir -p $PKG_GL_DIR
-	#cp -f $CVS_LIB_DIR/GL/GL/libGL.so.1.2 $PKG_GL_DIR
-	#cp -f $CVS_LIB_DIR/GLU/libGLU.so.1.3 $PKG_GL_DIR
-	#echo "done"
+	if [ $INCLUDE_GL_LIBRARY = y ]; then
+		# Copy GL library
+		if [ ! -e "$CVS_LIB_DIR" ]; then
+			echo "Error: lib source directory does not exist."
+			exit 127;
+		fi
+		echo -n "Copying GL library..."
+		mkdir -p $PKG_GL_DIR
+		cp -f $CVS_LIB_DIR/GL/GL/libGL.so.1.2 $PKG_GL_DIR
+		cp -f $CVS_LIB_DIR/GLU/libGLU.so.1.3 $PKG_GL_DIR
+		echo "done"
+	fi
 
-	# Copy GLX, GLcore library
-	#if [ ! -e "$CVS_CORE_DIR" ]; then
-	#	echo "Error: core source directory does not exist."
-	#	exit 127;
-	#fi
-	#echo -n "Copying GLX, GLcore, DRI, DRM libraries..."
-	#mkdir -p $PKG_CORE_DIR
-	#cp -f $CVS_CORE_DIR/GL/libglx.a $PKG_CORE_DIR
-	#cp -f $CVS_CORE_DIR/GL/dri/libdri.a $PKG_CORE_DIR
-	#cp -f $CVS_CORE_DIR/GL/mesa/src/libGLcore.a $PKG_CORE_DIR
-	#cp -f $CVS_CORE_DIR/hw/xfree86/os-support/linux/drm/libdrm.a $PKG_CORE_DIR
-	#echo "done"
+	if [ X"$EXTMODULES" != X ]; then
+		# Copy extension modules
+		if [ ! -e "$CVS_CORE_DIR" ]; then
+			echo "Error: core source directory does not exist."
+			exit 127;
+		fi
+		echo -n "Copying required extension modules..."
+		mkdir -p $PKG_CORE_DIR/extensions
+		cp -f $EXTMODULES $PKG_CORE_DIR/extensions
+		echo "done"
+	fi
+
+	if [ X"$OSMODULES" != X ]; then
+		# Copy OS-specific modules
+		if [ ! -e "$CVS_CORE_DIR" ]; then
+			echo "Error: core source directory does not exist."
+			exit 127;
+		fi
+		echo -n "Copying required OS modules..."
+		mkdir -p $PKG_CORE_DIR/os
+		cp -f $OSMODULES $PKG_CORE_DIR/os
+		echo "done"
+	fi
+
+	if [ X"$MISCMODULES" != X ]; then
+		# Copy misc modules
+		if [ ! -e "$CVS_CORE_DIR" ]; then
+			echo "Error: core source directory does not exist."
+			exit 127;
+		fi
+		echo -n "Copying required misc modules..."
+		mkdir -p $PKG_CORE_DIR/misc
+		cp -f $MISCMODULES $PKG_CORE_DIR/misc
+		echo "done"
+	fi
+
+	# Copy agpgart source
+	if [ ! -e "$CVS_AGPGART_DIR" ]; then
+		echo "Warning: agpgart source directory does not exist. Ignoring"
+	else
+		echo -n "Copying agpgart driver source..."
+		mkdir -p $PKG_AGPGART_DIR
+		rm -f $CVS_AGPGART_DIR/linux
+		cp -r -L -f $CVS_AGPGART_DIR/* $PKG_AGPGART_DIR
+		rm -f $PKG_AGPGART_DIR/*.o
+		rm -f $PKG_AGPGART_DIR/testgart
+		echo "done"
+	fi
 
 	# Execute Driver Specific Commands
 	echo -n "Running driver specific commands..."
@@ -275,6 +347,12 @@ create_tar() {
 		cp RELNOTES $PKG_DIR;
 	fi
 	
+	# pre-build kernel modules
+
+	if [ -d kernel-modules ]; then
+		cp -f -r -L kernel-modules $PKG_DIR
+	fi
+
 	echo "done"
 	
 	# create package info file
@@ -298,9 +376,8 @@ create_tar() {
 	# create tarball
 	echo -n "Creating tarball..."
 	
-	ARCHIVE="$DRV_PKG_NAME.tar"
-	tar -cf $ARCHIVE $PKG_DIR
-	gzip $ARCHIVE
+	ARCHIVE="$DRV_PKG_NAME.tar.gz"
+	tar -czf $ARCHIVE $PKG_DIR
 
 	# Check automatic build
 	if [ $2 ]; then
@@ -517,11 +594,15 @@ eval "DRV_PKG_FUNC=\"\$${FMT}_FUNC\""
 eval "DRV_PKG_DESC=\"\$${FMT}_DESC\""
 
 # Get package name
-if [ -n "$DRV_BUILD_TAG" ]; then
-	DRV_PKG_NAME=$DRV_NAME"-"$DRV_BUILD_TAG"-"`date +%Y%m%d`"-"$DRV_ARCH"-"$OS_NAME;
+if [ X$5 != X ]; then
+	DRV_PKG_NAME=$5
 else
-	DRV_PKG_NAME=$DRV_NAME"-"`date +%Y%m%d`"-"$DRV_ARCH"-"$OS_NAME;
-fi	
+	if [ -n "$DRV_BUILD_TAG" ]; then
+		DRV_PKG_NAME=$DRV_NAME"-"$DRV_BUILD_TAG"-"`date +%Y%m%d`"-"$DRV_ARCH"-"$OS_NAME;
+	else
+		DRV_PKG_NAME=$DRV_NAME"-"`date +%Y%m%d`"-"$DRV_ARCH"-"$OS_NAME;
+	fi	
+fi
 
 # Check automatic build
 if [ ! $2 ]; then
