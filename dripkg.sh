@@ -4,9 +4,32 @@
 # This is the DRI packaging script. It takes a compiled tree and
 # packages up the correct files for the kernel, DRI and libGL modules.
 #
-#   Frank Worsley   <franco@nettaxi.com>
+#   Frank Worsley   <fworsley@shaw.ca>
 #   Alan Hourihane  <alanh@fairlite.demon.co.uk>
 #   David Dawes     <dawes@tungstengraphics.com>
+#
+# Copyright (c) 2002 Frank Worsley
+# Copyright (c) 2002, 2003 Alan Hourihane
+# Copyright (c) 2003 David Dawes
+#
+#######################################################################
+#
+# Permission to use, copy, modify, distribute, and sell this software and its
+# documentation for any purpose is hereby granted without fee, provided that
+# the above copyright notice appear in all copies and that both that
+# copyright notice and this permission notice appear in supporting
+# documentation.
+#
+# The above copyright notice and this permission notice shall be included
+# in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+# OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+# IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+# OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+# ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+# OTHER DEALINGS IN THE SOFTWARE.
 #
 #######################################################################
 

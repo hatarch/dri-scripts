@@ -4,9 +4,35 @@
 # This is the DRI installation script. It compiles the kernel modules 
 # and installs the kernel, DRI and libGL modules.
 #
-#   Frank Worsley   <franco@nettaxi.com>
+# Authors:
+#
+#   Frank Worsley   <fworsley@shaw.ca>
 #   Alan Hourihane  <alanh@fairlite.demon.co.uk>
 #   David Dawes     <dawes@tungstengraphics.com>
+#
+# Copyright (c) 2002 Frank Worsley
+# Copyright (c) 2002, 2003 Alan Hourihane
+# Copyright (c) 2003 David Dawes
+#
+#######################################################################
+#
+# Permission to use, copy, modify, distribute, and sell this software and its
+# documentation for any purpose is hereby granted without fee, provided that
+# the above copyright notice appear in all copies and that both that
+# copyright notice and this permission notice appear in supporting
+# documentation.
+# 
+# The above copyright notice and this permission notice shall be included
+# in all copies or substantial portions of the Software.
+# 
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+# OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+# IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+# OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+# ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+# OTHER DEALINGS IN THE SOFTWARE.
+# 
 #
 #######################################################################
 
@@ -29,7 +55,7 @@ UNINSTALL_SCRIPT="$DB_DIR/uninstall"
 ORIGINAL_FILES="$INSTALLED_FILES-orig"
 CURRENT_FILES="$INSTALLED_FILES-current"
 
-REQUIRED_UTILS="ed awk sort md5sum"
+REQUIRED_UTILS="awk ed expr md5sum sort wc"
 
 # Defaults
 XF86_DIR="/usr/X11R6"
@@ -41,36 +67,47 @@ OS_NAME=`uname -s`
 LOGO_HEADLINE="DIRECT RENDERING OPEN SOURCE PROJECT"
 LOGO_URL="http://dri.sourceforge.net"
 
+# Check if the required utilities are available.
+MISSING_UTILS=""
+for UTIL in $REQUIRED_UTILS; do
+	if which $UTIL &> /dev/null; then
+		: OK
+	else
+		MISSING_UTILS="$MISSING_UTILS $UTIL"
+	fi
+	if [ X"$MISSING_UTILS" != X ]; then
+		echo "Could not locate some required utilities:$MISSING_UTILS"
+		echo "Aborting"
+		exit 127
+	fi
+done
+
 # TODO: Add options to allow the kernel and XFree86 directories to be specified
 # from the command line?
 
 # Parse the command line
 
-ARGS=`getopt bfv "$@"`
-
-eval set -- "$ARGS"
-
 batch=0
 force=0
 verbose=0
 
-while true; do
-	case "$1" in
-	-b)
+while getopts bfv c; do
+	case $c in
+	b)
 		batch=1
 		shift
 		;;
-	-f)
+	f)
 		force=1
 		shift
 		;;
-	-v)
+	v)
 		verbose=1
 		shift
 		;;
-	--)
-		shift
-		break
+	'?')
+		echo "Unrecognised option: -$c"
+		exit 127
 		;;
 	esac
 done
@@ -936,21 +973,6 @@ if [ `id -u` != "0" ]; then
 	errmsg "You must be root to install the DRI drivers."
 	exit 127
 fi
-
-# Check if the required utilities are available
-MISSING_UTILS=""
-for UTIL in $REQUIRED_UTILS; do
-	if which $UTIL &> /dev/null; then
-		: OK
-	else
-		MISSING_UTILS="$MISSING_UTILS $UTIL"
-	fi
-	if [ X"$MISSING_UTILS" != X ]; then
-		errmsg "Could not locate some required utilities:$MISSING_UTILS"
-		errmsg "Aborting"
-		exit 127
-	fi
-done
 
 if [ ! -d $DB_DIR ]; then
 	mkdir -p $DB_DIR
