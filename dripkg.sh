@@ -213,28 +213,28 @@ create_tar() {
 	echo "done"
 
 	# Copy GL library
-	if [ ! -e "$CVS_LIB_DIR" ]; then
-		echo "Error: lib source directory does not exist."
-		exit 127;
-	fi
-	echo -n "Copying GL library..."
-	mkdir -p $PKG_GL_DIR
-	cp -f $CVS_LIB_DIR/GL/GL/libGL.so.1.2 $PKG_GL_DIR
-	cp -f $CVS_LIB_DIR/GLU/libGLU.so.1.3 $PKG_GL_DIR
-	echo "done"
+	#if [ ! -e "$CVS_LIB_DIR" ]; then
+	#	echo "Error: lib source directory does not exist."
+	#	exit 127;
+	#fi
+	#echo -n "Copying GL library..."
+	#mkdir -p $PKG_GL_DIR
+	#cp -f $CVS_LIB_DIR/GL/GL/libGL.so.1.2 $PKG_GL_DIR
+	#cp -f $CVS_LIB_DIR/GLU/libGLU.so.1.3 $PKG_GL_DIR
+	#echo "done"
 
 	# Copy GLX, GLcore library
-	if [ ! -e "$CVS_CORE_DIR" ]; then
-		echo "Error: core source directory does not exist."
-		exit 127;
-	fi
-	echo -n "Copying GLX, GLcore, DRI, DRM libraries..."
-	mkdir -p $PKG_CORE_DIR
-	cp -f $CVS_CORE_DIR/GL/libglx.a $PKG_CORE_DIR
-	cp -f $CVS_CORE_DIR/GL/dri/libdri.a $PKG_CORE_DIR
-	cp -f $CVS_CORE_DIR/GL/mesa/src/libGLcore.a $PKG_CORE_DIR
-	cp -f $CVS_CORE_DIR/hw/xfree86/os-support/linux/drm/libdrm.a $PKG_CORE_DIR
-	echo "done"
+	#if [ ! -e "$CVS_CORE_DIR" ]; then
+	#	echo "Error: core source directory does not exist."
+	#	exit 127;
+	#fi
+	#echo -n "Copying GLX, GLcore, DRI, DRM libraries..."
+	#mkdir -p $PKG_CORE_DIR
+	#cp -f $CVS_CORE_DIR/GL/libglx.a $PKG_CORE_DIR
+	#cp -f $CVS_CORE_DIR/GL/dri/libdri.a $PKG_CORE_DIR
+	#cp -f $CVS_CORE_DIR/GL/mesa/src/libGLcore.a $PKG_CORE_DIR
+	#cp -f $CVS_CORE_DIR/hw/xfree86/os-support/linux/drm/libdrm.a $PKG_CORE_DIR
+	#echo "done"
 
 	# Execute Driver Specific Commands
 	echo -n "Running driver specific commands..."

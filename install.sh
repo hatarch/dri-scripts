@@ -189,29 +189,29 @@ copy_files() {
 		echo "done"
 	fi
 	
-	echo -n "	GL & GLU libraries..."
-	cd GL
-	for FILE in *
-	do
-		mv -f $XF86_GL_DIR/$FILE $XF86_GL_DIR/dri-old.$FILE >& $LOGFILE_TMP;
-	done
-	cd ..
-	cp -f GL/* $XF86_GL_DIR
-	echo "done"
+	#echo -n "	GL & GLU libraries..."
+	#cd GL
+	#for FILE in *
+	#do
+	#	mv -f $XF86_GL_DIR/$FILE $XF86_GL_DIR/dri-old.$FILE >& $LOGFILE_TMP;
+	#done
+	#cd ..
+	#cp -f GL/* $XF86_GL_DIR
+	#echo "done"
 	
-	echo -n "	core libraries..."
-	mv -f $XF86_EXT_DIR/libdri.a $XF86_EXT_DIR/dri-old.libdri.a >& $LOGFILE_TMP;
-	cp -f core/libdri.a $XF86_EXT_DIR
+	#echo -n "	core libraries..."
+	#mv -f $XF86_EXT_DIR/libdri.a $XF86_EXT_DIR/dri-old.libdri.a >& $LOGFILE_TMP;
+	#cp -f core/libdri.a $XF86_EXT_DIR
 	
-	mv -f $XF86_EXT_DIR/libglx.a $XF86_EXT_DIR/dri-old.libglx.a >& $LOGFILE_TMP;
-	cp -f core/libglx.a $XF86_EXT_DIR
+	#mv -f $XF86_EXT_DIR/libglx.a $XF86_EXT_DIR/dri-old.libglx.a >& $LOGFILE_TMP;
+	#cp -f core/libglx.a $XF86_EXT_DIR
 	
-	mv -f $XF86_EXT_DIR/libGLcore.a $XF86_EXT_DIR/dri-old.libGLcore.a >& $LOGFILE_TMP;
-	cp -f core/libGLcore.a $XF86_EXT_DIR
+	#mv -f $XF86_EXT_DIR/libGLcore.a $XF86_EXT_DIR/dri-old.libGLcore.a >& $LOGFILE_TMP;
+	#cp -f core/libGLcore.a $XF86_EXT_DIR
 	
-	mv -f $XF86_OS_DIR/libdrm.a $XF86_OS_DIR/dri-old.libdrm.a >& $LOGFILE_TMP;
-	cp -f core/libdrm.a $XF86_OS_DIR
-	echo "done"
+	#mv -f $XF86_OS_DIR/libdrm.a $XF86_OS_DIR/dri-old.libdrm.a >& $LOGFILE_TMP;
+	#cp -f core/libdrm.a $XF86_OS_DIR
+	#echo "done"
 
 	if [ -e extras/extras.sh ]; then
 		echo -n "	Copying extra files..."
@@ -247,21 +247,21 @@ restore_files () {
 	cd ..
 	echo "done"
 	
-	echo -n "	system libraries..."
-	cd GL
-	for FILE in *
-	do
-		mv -f $XF86_GL_DIR/dri-old.$FILE $XF86_GL_DIR/$FILE >& $LOGFILE_TMP;
-	done
-	cd ..
-	echo "done"
+	#echo -n "	system libraries..."
+	#cd GL
+	#for FILE in *
+	#do
+	#	mv -f $XF86_GL_DIR/dri-old.$FILE $XF86_GL_DIR/$FILE >& $LOGFILE_TMP;
+	#done
+	#cd ..
+	#echo "done"
 	
-	echo -n "	core libraries..."
-	mv -f $XF86_EXT_DIR/dri-old.libdri.a $XF86_EXT_DIR/libdri.a >& $LOGFILE_TMP;
-	mv -f $XF86_EXT_DIR/dri-old.libglx.a $XF86_EXT_DIR/libglx.a >& $LOGFILE_TMP;
-	mv -f $XF86_EXT_DIR/dri-old.libGLcore.a $XF86_EXT_DIR/libGLcore.a >& $LOGFILE_TMP;
-	mv -f $XF86_OS_DIR/dri-old.libdrm.a $XF86_OS_DIR/libdrm.a >& $LOGFILE_TMP;
-	echo "done"
+	#echo -n "	core libraries..."
+	#mv -f $XF86_EXT_DIR/dri-old.libdri.a $XF86_EXT_DIR/libdri.a >& $LOGFILE_TMP;
+	#mv -f $XF86_EXT_DIR/dri-old.libglx.a $XF86_EXT_DIR/libglx.a >& $LOGFILE_TMP;
+	#mv -f $XF86_EXT_DIR/dri-old.libGLcore.a $XF86_EXT_DIR/libGLcore.a >& $LOGFILE_TMP;
+	#mv -f $XF86_OS_DIR/dri-old.libdrm.a $XF86_OS_DIR/libdrm.a >& $LOGFILE_TMP;
+	#echo "done"
 	
 	echo ""
 	echo "Completed restoring files."
@@ -276,19 +276,19 @@ update_config() {
 	echo ""
 	echo "Updating configuration:"
 
-	echo -n "	Running ldconfig..."
-	grep "$XF86_DIR" /etc/ld.so.conf >& $LOGFILE_TMP
-	if [ $? != 0 ]; then
-		echo "$XF86_DIR/lib" >> /etc/ld.so.conf
-	fi
-	/sbin/ldconfig >& $LOGFILE_TMP
-	if [ $? != 0 ]; then
-		echo "ERROR";
-		ERR=1
-	else
-		echo "done";
-	fi
-	cat $LOGFILE_TMP >> $LOGFILE
+	#echo -n "	Running ldconfig..."
+	#grep "$XF86_DIR" /etc/ld.so.conf >& $LOGFILE_TMP
+	#if [ $? != 0 ]; then
+	#	echo "$XF86_DIR/lib" >> /etc/ld.so.conf
+	#fi
+	#/sbin/ldconfig >& $LOGFILE_TMP
+	#if [ $? != 0 ]; then
+	#	echo "ERROR";
+	#	ERR=1
+	#else
+	#	echo "done";
+	#fi
+	#cat $LOGFILE_TMP >> $LOGFILE
 
 	if [ ! "$X_RUNNING" == "1" ]; then
 	
@@ -342,33 +342,33 @@ check_config() {
 	echo -n "Checking configuration..."
 	
 	# Fix potential libGL problems
-	LIBGL1=`ldd $XF86_DIR/bin/glxinfo | grep libGL.so.1 | awk -F" " '{ printf "%s",$3 }'`
-	LIBGL=`echo $LIBGL1 | sed -e 's/\.1//'`
-	if [ "$LIBGL" != "$XF86_GL_DIR/libGL.so" ]; then
-		echo ""
-		echo -n "	second copy of DRI libraries found in "
-		echo `echo $LIBGL1 | sed -e 's/libGL.so.1//'`
-		
-		echo -n "	libraries have been backed up to old.* in "
-		echo `echo $LIBGL1 | sed -e 's/libGL.so.1//'`
-		echo ""
-		
-		mv $LIBGL1 `echo $LIBGL1 | sed -e 's/libGL.so.1/old.libGL.so.1/'`
-		mv $LIBGL  `echo $LIBGL | sed -e 's/libGL.so/old.libGL.so/'`
-		ln -s $XF86_GL_DIR/libGL.so.1 $LIBGL1;
-		ln -s $XF86_GL_DIR/libGL.so $LIBGL;
-	fi
+	#LIBGL1=`ldd $XF86_DIR/bin/glxinfo | grep libGL.so.1 | awk -F" " '{ printf "%s",$3 }'`
+	#LIBGL=`echo $LIBGL1 | sed -e 's/\.1//'`
+	#if [ "$LIBGL" != "$XF86_GL_DIR/libGL.so" ]; then
+	#	echo ""
+	#	echo -n "	second copy of DRI libraries found in "
+	#	echo `echo $LIBGL1 | sed -e 's/libGL.so.1//'`
+	#	
+	#	echo -n "	libraries have been backed up to old.* in "
+	#	echo `echo $LIBGL1 | sed -e 's/libGL.so.1//'`
+	#	echo ""
+	#	
+	#	mv $LIBGL1 `echo $LIBGL1 | sed -e 's/libGL.so.1/old.libGL.so.1/'`
+	#	mv $LIBGL  `echo $LIBGL | sed -e 's/libGL.so/old.libGL.so/'`
+	#	ln -s $XF86_GL_DIR/libGL.so.1 $LIBGL1;
+	#	ln -s $XF86_GL_DIR/libGL.so $LIBGL;
+	#fi
 
 	# Make sure libGL and libGLU have correct links
-	rm -f $XF86_GL_DIR/libGL.so
-	rm -f $XF86_GL_DIR/libGL.so.1
-	ln -s $XF86_GL_DIR/libGL.so.1.2 $XF86_GL_DIR/libGL.so
-	ln -s $XF86_GL_DIR/libGL.so.1.2 $XF86_GL_DIR/libGL.so.1
+	#rm -f $XF86_GL_DIR/libGL.so
+	#rm -f $XF86_GL_DIR/libGL.so.1
+	#ln -s $XF86_GL_DIR/libGL.so.1.2 $XF86_GL_DIR/libGL.so
+	#ln -s $XF86_GL_DIR/libGL.so.1.2 $XF86_GL_DIR/libGL.so.1
 
-	rm -f $XF86_GL_DIR/libGLU.so
-	rm -f $XF86_GL_DIR/libGLU.so.1
-	ln -s $XF86_GL_DIR/libGLU.so.1.3 $XF86_GL_DIR/libGLU.so;
-	ln -s $XF86_GL_DIR/libGLU.so.1.3 $XF86_GL_DIR/libGLU.so.1;
+	#rm -f $XF86_GL_DIR/libGLU.so
+	#rm -f $XF86_GL_DIR/libGLU.so.1
+	#ln -s $XF86_GL_DIR/libGLU.so.1.3 $XF86_GL_DIR/libGLU.so;
+	#ln -s $XF86_GL_DIR/libGLU.so.1.3 $XF86_GL_DIR/libGLU.so.1;
 	
 	echo "done"
 }
