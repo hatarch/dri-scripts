@@ -138,6 +138,15 @@ I810_CVS_DRI="$CVS_DRI_DIR/i810"
 I810_MODULES="i810"
 I810_COMMAND=""
 
+# I830/I845 Driver Variables
+I810_ID=6
+I810_NAME="i810"
+I810_DESC="Intel i830/i845 Driver"
+I810_CVS_DIR="$CVS_DRV_DIR/i810"
+I810_CVS_DRI="$CVS_DRI_DIR/i830"
+I810_MODULES="i830"
+I810_COMMAND=""
+
 
 ###########################################################
 # GENERAL FUNCTIONS
